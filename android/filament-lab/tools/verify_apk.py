@@ -17,7 +17,10 @@ def main():
     package=re.search(r"package: name='([^']+)' versionCode='([^']+)' versionName='([^']+)'",badging)
     if not package or package.groups()!=("br.com.agv.touch.filamentlab","2","2.0-alpha.2"):
         raise SystemExit("Unexpected package or version; do not install")
-    if not re.search(r"sdkVersion:'26'",badging): raise SystemExit("Unexpected minSdk")
+    # AAPT2 renamed sdkVersion to minSdkVersion without changing its meaning.
+    min_sdk = re.findall(r"^(?:minSdkVersion|sdkVersion):'([^']+)'$", badging, re.MULTILINE)
+    if min_sdk != ["26"]:
+        raise SystemExit(f"Unexpected minSdk: expected 26, got {', '.join(min_sdk) or 'missing'}")
     if re.search(r"uses-permission[^:]*:",badging): raise SystemExit("Unexpected APK permission")
     signing=run("apksigner","verify","--verbose","--print-certs",apk)
     if "Verified using v2 scheme (APK Signature Scheme v2): true" not in signing: raise SystemExit("APK v2 signature not verified")

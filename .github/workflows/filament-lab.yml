@@ -4,6 +4,9 @@ on:
     branches: [feat/android-filament-lab]
     paths:
       - '.github/workflows/filament-lab.yml'
+      - 'android/filament-lab/**'
+      - 'android/gradlew'
+      - 'android/gradle/wrapper/**'
   workflow_dispatch:
 
 permissions:
